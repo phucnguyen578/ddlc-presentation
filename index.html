@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DDLC Presentation</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f9dce9;
+  font-family: Georgia, serif;
+  overflow: hidden;
+}
+
+.game {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  background:
+    linear-gradient(
+      rgba(255,220,235,.25),
+      rgba(255,220,235,.4)
+    ),
+    url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1920")
+    center/cover;
+  transition: opacity .5s;
+}
+
+.game.fade {
+  opacity: 0;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 50%,
+    rgba(70,30,55,.3)
+  );
+}
+
+.heading {
+  position: absolute;
+  top: 6%;
+  width: 100%;
+  text-align: center;
+  color: #d65c91;
+  font-size: clamp(25px, 4vw, 48px);
+  text-shadow: 2px 2px white;
+}
+
+.character {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 55%;
+  max-width: 80%;
+  object-fit: contain;
+}
+
+.dialogue {
+  position: absolute;
+  bottom: 3%;
+  left: 4%;
+  width: 92%;
+  min-height: 22%;
+  padding: 25px 30px;
+  background: rgba(255,255,255,.95);
+  border: 3px solid #ed91b7;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #bb7799;
+}
+
+.name {
+  color: #d64e8b;
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.message {
+  color: #493943;
+  font-size: clamp(16px, 2vw, 25px);
+  line-height: 1.5;
+  min-height: 55px;
+}
+
+.next {
+  position: absolute;
+  right: 25px;
+  bottom: 15px;
+  border: none;
+  background: #ee8eb6;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 25px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.next:hover {
+  background: #d95791;
+  transform: scale(1.05);
+}
+
+.counter {
+  position: absolute;
+  right: 5%;
+  top: 3%;
+  color: #d65c91;
+}
+
+.glitch {
+  animation: glitch .2s infinite;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  25% { transform: translate(3px,-2px); }
+  50% { transform: translate(-3px,2px); }
+  75% { transform: translate(2px,1px); }
+  100% { transform: translate(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game" id="game">
+  <div class="overlay"></div>
+
+  <h1 class="heading" id="heading">
+    Welcome to Our Presentation
+  </h1>
+
+  <!-- Thay đường dẫn bằng ảnh PNG nhân vật -->
+  <img class="character"
+       id="character"
+       src=""
+       alt="Character">
+
+  <div class="counter" id="counter"></div>
+
+  <div class="dialogue">
+    <div class="name" id="name">Monika</div>
+    <div class="message" id="message"></div>
+
+    <button class="next" id="next">
+      NEXT ▶
+    </button>
+  </div>
+</div>
+
+<script>
+const scenes = [
+  {
+    title: "Welcome to Our Presentation",
+    name: "Monika",
+    text: "Xin chào mọi người! Chào mừng đến với bài thuyết trình của chúng mình!",
+    image: "",
+    glitch: false
+  },
+  {
+    title: "Introduction",
+    name: "Sayori",
+    text: "Hôm nay chúng ta sẽ cùng khám phá một chủ đề rất thú vị!",
+    image: "",
+    glitch: false
+  },
+  {
+    title: "Main Content",
+    name: "Yuri",
+    text: "Đầu tiên, hãy cùng tìm hiểu những nội dung chính của bài thuyết trình nhé.",
+    image: "",
+    glitch: false
+  },
+  {
+    title: "A Little Surprise",
+    name: "Monika",
+    text: "Bạn có đang thực sự chú ý đến bài thuyết trình này không?",
+    image: "",
+    glitch: true
+  },
+  {
+    title: "Thank You!",
+    name: "Everyone",
+    text: "Cảm ơn mọi người đã lắng nghe! Hẹn gặp lại nhé!",
+    image: "",
+    glitch: false
+  }
+];
+
+let current = 0;
+let typing = false;
+let timer;
+
+const game = document.getElementById("game");
+const message = document.getElementById("message");
+const nameBox = document.getElementById("name");
+const heading = document.getElementById("heading");
+const character = document.getElementById("character");
+const next = document.getElementById("next");
+
+function typeText(text) {
+  clearInterval(timer);
+  message.textContent = "";
+  typing = true;
+
+  let i = 0;
+
+  timer = setInterval(() => {
+    message.textContent += text.charAt(i);
+    i++;
+
+    if (i >= text.length) {
+      clearInterval(timer);
+      typing = false;
+    }
+  }, 35);
+}
+
+function showScene(index) {
+  const scene = scenes[index];
+
+  game.classList.add("fade");
+
+  setTimeout(() => {
+    heading.textContent = scene.title;
+    nameBox.textContent = scene.name;
+    character.src = scene.image || "";
+    character.style.display = scene.image ? "block" : "none";
+
+    game.classList.toggle("glitch", scene.glitch);
+
+    typeText(scene.text);
+
+    document.getElementById("counter").textContent =
+      `${index + 1} / ${scenes.length}`;
+
+    game.classList.remove("fade");
+  }, 500);
+}
+
+next.addEventListener("click", () => {
+  if (typing) {
+    clearInterval(timer);
+    message.textContent = scenes[current].text;
+    typing = false;
+    return;
+  }
+
+  if (current < scenes.length - 1) {
+    current++;
+    showScene(current);
+  } else {
+    current = 0;
+    showScene(current);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === " " || e.key === "Enter") {
+    next.click();
+  }
+});
+
+showScene(current);
+</script>
+
+</body>
+</html>
